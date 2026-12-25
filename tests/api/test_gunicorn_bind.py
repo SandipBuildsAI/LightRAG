@@ -46,7 +46,9 @@ def test_bind_flags_win_over_the_environment(monkeypatch, flags, bind):
     they do for ``lightrag-server``."""
     monkeypatch.setenv("HOST", "127.0.0.1")
     monkeypatch.setenv("PORT", "9700")
-    monkeypatch.setattr(sys, "argv", ["lightrag-gunicorn", *flags])
+    # One worker: with more, main() stops on macOS when the shell does not set
+    # OBJC_DISABLE_INITIALIZE_FORK_SAFETY.
+    monkeypatch.setattr(sys, "argv", ["lightrag-gunicorn", "--workers", "1", *flags])
 
     from gunicorn.app.base import BaseApplication
 
@@ -59,8 +61,7 @@ def test_bind_flags_win_over_the_environment(monkeypatch, flags, bind):
     monkeypatch.setattr(utils_api, "display_splash_screen", lambda args: None)
     monkeypatch.setattr(shared_storage, "initialize_share_data", lambda *a, **k: None)
     # main() writes these; naming them here puts the old values back.
-    for name in ("LIGHTRAG_GUNICORN_MODE", "LIGHTRAG_MAIN_PROCESS"):
-        monkeypatch.setenv(name, "")
+    monkeypatch.setenv("LIGHTRAG_GUNICORN_MODE", "")
     for name in "bind workers loglevel timeout keepalive working_dir workspace".split():
         monkeypatch.setattr(gunicorn_config, name, None, raising=False)
 
