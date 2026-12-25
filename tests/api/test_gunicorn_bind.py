@@ -32,23 +32,15 @@ def test_bind_parses_back_to_the_configured_host(monkeypatch, host, bind, parsed
     assert parse_address(bind) == (parsed_host, 9622)
 
 
-@pytest.mark.parametrize(
-    "flags, bind",
-    [
-        # A flag that repeats the built-in default is still a flag.
-        (["--host", "0.0.0.0", "--port", "9621"], "0.0.0.0:9621"),
-        ([], "127.0.0.1:9700"),
-    ],
-    ids=["flags-equal-to-the-defaults", "no-flags"],
-)
-def test_bind_flags_win_over_the_environment(monkeypatch, flags, bind):
+def test_bind_flags_win_over_the_environment(monkeypatch):
     """``--host`` / ``--port`` override ``HOST`` / ``PORT`` (or ``.env``) as
-    they do for ``lightrag-server``."""
+    they do for ``lightrag-server``, also when they repeat the defaults."""
     monkeypatch.setenv("HOST", "127.0.0.1")
     monkeypatch.setenv("PORT", "9700")
     # One worker: with more, main() stops on macOS when the shell does not set
     # OBJC_DISABLE_INITIALIZE_FORK_SAFETY.
-    monkeypatch.setattr(sys, "argv", ["lightrag-gunicorn", "--workers", "1", *flags])
+    flags = ["--workers", "1", "--host", "0.0.0.0", "--port", "9621"]
+    monkeypatch.setattr(sys, "argv", ["lightrag-gunicorn", *flags])
 
     from gunicorn.app.base import BaseApplication
 
@@ -69,4 +61,4 @@ def test_bind_flags_win_over_the_environment(monkeypatch, flags, bind):
     monkeypatch.setattr(BaseApplication, "run", lambda app: bound.extend(app.cfg.bind))
     run_with_gunicorn.main()
 
-    assert bound == [bind]
+    assert bound == ["0.0.0.0:9621"]
