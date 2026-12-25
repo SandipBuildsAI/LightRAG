@@ -974,7 +974,8 @@ class InsertTextsRequest(BaseModel):
                     "This is the second text to be inserted.",
                 ],
                 "file_sources": [
-                    "First file source (optional)",
+                    "First file source",
+                    "Second file source",
                 ],
                 "chunking": {
                     "strategy": "recursive_character",
@@ -1291,7 +1292,7 @@ class DocumentsRequest(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "status_filters": ["PREPROCESSED", "PARSING", "ANALYZING"],
+                "status_filters": ["preprocessed", "parsing", "analyzing"],
                 "page": 1,
                 "page_size": 50,
                 "sort_field": "updated_at",
